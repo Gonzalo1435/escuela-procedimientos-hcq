@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('message',e=>{if(e.data==='nueva'){K=null;M=null}});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||!u.pathname.startsWith(BASE))return;const p=decodeURIComponent(u.pathname.slice(BASE.length))||'index.html';if(p.startsWith('lib/'))return;e.respondWith(servir(p))});
 async function servir(p){try{const k=await llave();if(!k)return Response.redirect(new URL('../',new URL('app/x',self.location)).href.replace(/app\/$/,''));
+ if(p==='index.html')M=null;
  M||=JSON.parse(new TextDecoder().decode(await abrir(await (await fetch('enc/indice.bin',{cache:'no-cache'})).arrayBuffer(),k)));
  const f=M[p];if(!f)return new Response('No existe',{status:404});
  const r=await fetch('enc/'+f);if(!r.ok)return new Response('',{status:r.status});

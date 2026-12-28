@@ -13,6 +13,7 @@ async function entrar(k,guarda){if(!await prueba(k))return false;if(guarda)await
  if(!navigator.serviceWorker.controller)await Promise.race([new Promise(o=>navigator.serviceWorker.addEventListener('controllerchange',o,{once:true})),new Promise(o=>setTimeout(o,3000))]);
  (navigator.serviceWorker.controller||r.active).postMessage('nueva');location.replace('app/'+extra);return true}
 const pide=t=>{m(t);$('f').hidden=false;$('c').focus()};
+addEventListener('hashchange',()=>{if(location.hash.includes('clave='))location.reload()});
 $('f').onsubmit=async e=>{e.preventDefault();m('Revisando la clave…');try{if(!await entrar(await deriva($('c').value),true))pide('La clave no es correcta.')}catch(x){console.error(x);m('No se pudo abrir. Usa Chrome, Edge o Safari actualizado, fuera del modo incógnito.')}};
 (async()=>{try{if(!('serviceWorker' in navigator)||!self.DecompressionStream)return m('Este navegador no es compatible. Usa Chrome, Edge o Safari actualizado, fuera del modo incógnito.');
  const h=new URLSearchParams(location.hash.slice(1)),c=h.get('clave');extra=h.get('ir')?'#'+h.get('ir'):'';history.replaceState(null,'',location.pathname);
