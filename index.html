@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es-CL"><head><meta charset="utf-8"><title>Escuela y procedimientos HCQ</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1d4488;color:#fff;font:18px/1.5 'Segoe UI',Arial,sans-serif}main{width:min(420px,100% - 40px)}h1{font-size:34px;line-height:1.1;margin:0 0 12px}label{display:block;font-weight:600;margin:22px 0 6px}input,button{width:100%;box-sizing:border-box;font:inherit;min-height:50px;border-radius:6px;border:0;padding:10px 14px}button{margin-top:12px;background:#fff;color:#1d4488;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #ffd2cf;outline-offset:2px}#m{min-height:28px;margin-top:14px;font-weight:600}</style></head>
+<body><main><h1>Escuela y procedimientos HCQ</h1><p>Uso interno de Sociedad Concesionaria Red Maule.</p><form id="f" hidden><label for="c">Clave del portal</label><input id="c" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Entrar</button></form><p id="m" role="status">Abriendo el portal…</p></main>
+<script>{
+const $=i=>document.getElementById(i),SAL='LpGJ5AWdDY63DrVCH8PmPw==',m=t=>$('m').textContent=t;
+const db=()=>new Promise((o,x)=>{const r=indexedDB.open('portal-hcq',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>o(r.result);r.onerror=()=>x(r.error)});
+const op=async(modo,f)=>{const d=await db();const v=await new Promise((o,x)=>{const r=f(d.transaction('k',modo).objectStore('k'));r.onsuccess=()=>o(r.result);r.onerror=()=>x(r.error)});d.close();return v};
+const prueba=async k=>{const b=await (await fetch('enc/indice.bin',{cache:'no-cache'})).arrayBuffer();try{await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));return true}catch{return false}};
+const deriva=async t=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from(atob(SAL),c=>c.charCodeAt(0))},await crypto.subtle.importKey('raw',new TextEncoder().encode(t.trim().toLowerCase()),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+let extra='';
+async function entrar(k,guarda){if(!await prueba(k))return false;if(guarda)await op('readwrite',s=>s.put(k,'clave'));
+ const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await Promise.race([new Promise(o=>navigator.serviceWorker.addEventListener('controllerchange',o,{once:true})),new Promise(o=>setTimeout(o,3000))]);
+ (navigator.serviceWorker.controller||r.active).postMessage('nueva');location.replace('app/'+extra);return true}
+const pide=t=>{m(t);$('f').hidden=false;$('c').focus()};
+$('f').onsubmit=async e=>{e.preventDefault();m('Revisando la clave…');try{if(!await entrar(await deriva($('c').value),true))pide('La clave no es correcta.')}catch(x){console.error(x);m('No se pudo abrir. Usa Chrome, Edge o Safari actualizado, fuera del modo incógnito.')}};
+(async()=>{try{if(!('serviceWorker' in navigator)||!self.DecompressionStream)return m('Este navegador no es compatible. Usa Chrome, Edge o Safari actualizado, fuera del modo incógnito.');
+ const h=new URLSearchParams(location.hash.slice(1)),c=h.get('clave');extra=h.get('ir')?'#'+h.get('ir'):'';history.replaceState(null,'',location.pathname);
+ if(c){if(await entrar(await deriva(c),true))return;return pide('La clave del link no es correcta o cambió.')}
+ const k=await op('readonly',s=>s.get('clave'));if(k&&await entrar(k,false))return;pide('')}catch(x){console.error(x);pide('No se pudo abrir automáticamente. Escribe la clave.')}})();
+}</script></body></html>
